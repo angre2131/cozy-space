@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Уютное пространство</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg: #f4f3f8;
+      --surface: #fff;
+      --surface-soft: #eeecf5;
+      --ink: #302e3d;
+      --muted: #77738a;
+      --accent: #7161bb;
+      --accent-2: #9e94d1;
+      --line: #e4e1ed;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Manrope", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(153, 143, 203, .12), transparent 28rem),
+        radial-gradient(circle at 90% 80%, rgba(173, 200, 190, .14), transparent 24rem),
+        var(--bg);
+    }
+    .shell { max-width: 1080px; margin: auto; padding: 28px 24px 60px; }
+    .card {
+      background: rgba(255, 255, 255, .86);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 50px rgba(53, 49, 73, .06);
+      backdrop-filter: blur(12px);
+    }
+    .nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .nav button {
+      border: 0; background: transparent; color: var(--muted);
+      min-height: 48px; border-radius: 14px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font: 700 13px "Manrope", sans-serif; transition: .2s ease;
+    }
+    .nav button:hover { background: var(--surface-soft); color: var(--ink); }
+    .nav button.active { background: #ece8fa; color: var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: block; animation: enter .28s ease both; }
+    @keyframes enter { from { opacity: 0; transform: translateY(7px); } }
+    .hero { text-align: center; max-width: 760px; margin: 26px auto 0; padding: 56px 38px; border-radius: 32px; }
+    .hero h1 { margin: 0 0 12px; font-size: clamp(30px, 5vw, 44px); letter-spacing: -.04em; }
+    .hero p { max-width: 540px; margin: 0 auto; color: var(--muted); line-height: 1.7; }
+    .idea {
+      max-width: 600px; min-height: 150px; margin: 28px auto;
+      border-radius: 24px; background: var(--surface-soft);
+      display: grid; place-items: center; padding: 30px;
+    }
+    .idea span { display: block; margin-bottom: 14px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .idea strong { font-size: 20px; line-height: 1.5; }
+    .primary {
+      border: 0; border-radius: 14px; background: var(--accent); color: white;
+      padding: 14px 22px; cursor: pointer; font: 800 14px "Manrope", sans-serif;
+      display: inline-flex; align-items: center; gap: 8px; transition: .2s;
+    }
+    .primary:hover { background: #6253a7; transform: translateY(-1px); }
+    .section { max-width: 760px; margin: 26px auto 0; border-radius: 28px; padding: 28px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+    .section-head h2 { margin: 0 0 4px; font-size: 22px; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 12px; }
+    .draw-wrap { height: 440px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: white; }
+    canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+    .toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--surface-soft); border-radius:18px; padding:12px; margin-bottom:14px; }
+    .colors, .tools { display:flex; align-items:center; gap:8px; }
+    .swatch { width:25px; height:25px; border:2px solid white; border-radius:50%; cursor:pointer; box-shadow: 0 0 0 1px var(--line); }
+    .tool { border:1px solid var(--line); background:white; color:var(--ink); border-radius:10px; padding:8px 10px; font:700 12px "Manrope"; cursor:pointer; }
+    .tool.active { background:var(--accent); color:white; border-color:var(--accent); }
+    .pop-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; background:var(--surface-soft); border-radius:22px; padding:18px; }
+    .bubble { aspect-ratio:1; border:0; border-radius:50%; background:#ddd6f3; box-shadow: inset -3px -4px 7px rgba(70,65,100,.12), inset 3px 3px 7px rgba(255,255,255,.7); cursor:pointer; transition:.12s; }
+    .bubble.popped { transform:scale(.92); opacity:.58; box-shadow: inset 4px 4px 8px rgba(70,65,100,.18); }
+    .note-form { display:flex; gap:8px; margin-bottom:18px; }
+    .input { flex:1; border:1px solid var(--line); background:var(--surface-soft); border-radius:12px; padding:12px 14px; outline:none; color:var(--ink); font:600 13px "Manrope"; }
+    .input:focus { box-shadow: 0 0 0 3px rgba(113,97,187,.12); }
+    #notesList { list-style:none; padding:0; margin:0; display:grid; gap:8px; }
+    .note { display:flex; align-items:center; gap:10px; border:1px solid var(--line); background:var(--surface-soft); border-radius:14px; padding:12px 14px; }
+    .note.done span { text-decoration: line-through; color: var(--muted); }
+    .note button { margin-left:auto; border:0; background:transparent; color:var(--muted); cursor:pointer; }
+    .wheel-box { width:300px; height:300px; margin:24px auto; position:relative; }
+    .pointer { position:absolute; z-index:5; left:50%; top:-11px; transform:translateX(-50%); width:0; height:0; border-left:10px solid transparent; border-right:10px solid transparent; border-top:17px solid var(--accent); }
+    #wheelDisc { width:100%; height:100%; border-radius:50%; border:5px solid var(--line); box-shadow:0 14px 40px rgba(53,49,73,.12); transition:transform 3.8s cubic-bezier(.16,.68,.12,.99); }
+    #wheelCanvas { border-radius:50%; }
+    #wheelResult { max-width:420px; min-height:52px; margin:0 auto 18px; padding:12px; display:grid; place-items:center; border-radius:14px; background:var(--surface-soft); font-weight:800; }
+    .admin { position:fixed; inset:0; z-index:30; background:rgba(35,32,48,.42); backdrop-filter:blur(5px); display:grid; place-items:center; padding:18px; }
+    .admin.hidden { display:none; }
+    .modal { width:min(520px,100%); max-height:88vh; overflow:auto; border-radius:24px; padding:24px; }
+    .field { display:grid; gap:6px; margin-bottom:14px; }
+    .field label { font-size:12px; font-weight:800; color:var(--muted); }
+    .top-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
+    @media (max-width: 700px) {
+      .shell { padding:18px 12px 40px; }
+      .nav { display:flex; overflow:auto; }
+      .nav button { flex:0 0 auto; padding:0 13px; }
+      .hero { margin-top:14px; padding:36px 18px; border-radius:24px; }
+      .section { margin-top:14px; padding:18px; border-radius:22px; }
+      .toolbar { align-items:flex-start; flex-direction:column; }
+      .draw-wrap { height:380px; }
+      .pop-grid { grid-template-columns:repeat(5,1fr); gap:9px; }
+      .wheel-box { width:260px; height:260px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <div style="display:flex;align-items:center;gap:10px;font-weight:800">
+        <span class="card" style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--accent)">
+          <i data-lucide="layout-grid" width="18"></i>
+        </span>
+        Уютное пространство
+      </div>
+      <button id="adminOpen" class="card" style="border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:7px;font:700 12px 'Manrope';color:var(--ink);cursor:pointer">
+        <i data-lucide="settings" width="16"></i> Админка
+      </button>
+    </header>
+
+    <nav class="card nav" style="border-radius:18px;padding:6px">
+      <button class="active" data-panel="home"><i data-lucide="sparkles" width="16"></i><span>Что поделать</span></button>
+      <button data-panel="draw"><i data-lucide="palette" width="16"></i><span>Рисовалка</span></button>
+      <button data-panel="pop"><i data-lucide="circle-dot" width="16"></i><span>Пупырка</span></button>
+      <button data-panel="notes"><i data-lucide="check-square" width="16"></i><span>Заметки</span></button>
+      <button data-panel="wheel"><i data-lucide="compass" width="16"></i><span>Колесо</span></button>
+    </nav>
+
+    <main>
+      <section id="home" class="panel active">
+        <div class="hero card">
+          <h1>Чем бы заняться сейчас?</h1>
+          <p>Небольшой уголок для отдыха: можно порисовать, покрутить колесо, записать дела или просто переключиться.</p>
+          <div class="idea">
+            <div>
+              <span>Случайное занятие</span>
+              <strong id="ideaText">Заварить чай или какао и сделать перерыв на 15 минут.</strong>
+            </div>
+          </div>
+          <button id="nextIdea" class="primary"><i data-lucide="shuffle" width="16"></i> Другая идея</button>
+        </div>
+      </section>
+
+      <section id="draw" class="panel">
+        <div class="section card">
+          <div class="section-head">
+            <div><h2>Рисовалка</h2><p>Рисуй пальцем или мышью</p></div>
+            <button id="clearDraw" class="tool"><i data-lucide="trash-2" width="14"></i> Очистить</button>
+          </div>
+          <div class="toolbar">
+            <div class="tools">
+              <button class="tool active" data-tool="brush">Кисть</button>
+              <button class="tool" data-tool="eraser">Ластик</button>
+            </div>
+            <div class="colors">
+              <button class="swatch" data-color="#302e3d" style="background:#302e3d"></button>
+              <button class="swatch" data-color="#7161bb" style="background:#7161bb"></button>
+              <button class="swatch" data-color="#3b8c75" style="background:#3b8c75"></button>
+              <button class="swatch" data-color="#d97b66" style="background:#d97b66"></button>
+              <button class="swatch" data-color="#e6b85c" style="background:#e6b85c"></button>
+            </div>
+          </div>
+          <div class="draw-wrap"><canvas id="drawCanvas"></canvas></div>
+        </div>
+      </section>
+
+      <section id="pop" class="panel">
+        <div class="section card">
+          <div class="section-head">
+            <div><h2>Пупырка</h2><p>Антистресс-сетка</p></div>
+            <button id="resetPop" class="tool"><i data-lucide="rotate-ccw" width="14"></i> Сбросить</button>
+          </div>
+          <div id="popGrid" class="pop-grid"></div>
+        </div>
+      </section>
+
+      <section id="notes" class="panel">
+        <div class="section card">
+          <div class="section-head">
+            <div><h2>Заметки и дела</h2><p>Сохраняются в браузере</p></div>
+          </div>
+          <form id="noteForm" class="note-form">
+            <input id="noteInput" class="input" placeholder="Добавить задачу или заметку...">
+            <button class="primary" type="submit"><i data-lucide="plus" width="16"></i></button>
+          </form>
+          <ul id="notesList"></ul>
+        </div>
+      </section>
+
+      <section id="wheel" class="panel">
+        <div class="section card" style="text-align:center">
+          <div class="section-head" style="text-align:left"><div><h2>Колесо решений</h2><p>Нужна подсказка — доверимся случаю</p></div></div>
+          <div class="wheel-box"><div class="pointer"></div><div id="wheelDisc"><canvas id="wheelCanvas"></canvas></div></div>
+          <div id="wheelResult">Нажми «Крутить»</div>
+          <button id="spinWheel" class="primary" style="margin:auto"><i data-lucide="refresh-cw" width="16"></i> Крутить</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="adminModal" class="admin hidden">
+    <div class="modal card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <h2 style="margin:0;font-size:20px">Админ-панель</h2>
+        <button id="adminClose" class="tool">Закрыть</button>
+      </div>
+      <div class="field"><label>Название сайта</label><input id="siteName" class="input" value="Уютное пространство"></div>
+      <div class="field"><label>Заголовок</label><input id="heroTitle" class="input" value="Чем бы заняться сейчас?"></div>
+      <div class="field"><label>Подзаголовок</label><textarea id="heroSub" class="input" rows="3">Небольшой уголок для отдыха: можно порисовать, покрутить колесо, записать дела или просто переключиться.</textarea></div>
+      <div class="top-actions"><button id="adminSave" class="primary">Сохранить</button></div>
+    </div>
+  </div>
+
+  <script>
+    window.lucide = window.lucide || { createIcons() {} };
+    lucide.createIcons();
+
+    document.querySelectorAll(".nav button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        button.classList.add("active");
+        document.getElementById(button.dataset.panel).classList.add("active");
+        if (button.dataset.panel === "draw") resizeCanvas();
+        if (button.dataset.panel === "wheel") drawWheel();
+      });
+    });
+
+    const ideas = [
+      "Заварить чай или какао и сделать перерыв на 15 минут.",
+      "Нарисовать абстракцию тремя любимыми цветами.",
+      "Включить спокойный плейлист и разобрать одну папку.",
+      "Выйти на короткую прогулку и подышать свежим воздухом.",
+      "Записать три небольшие задачи на сегодня.",
+      "Сделать лёгкую разминку для шеи и плеч."
+    ];
+    let lastIdea = -1;
+    document.getElementById("nextIdea").addEventListener("click", () => {
+      let i;
+      do i = Math.floor(Math.random() * ideas.length); while (i === lastIdea);
+      lastIdea = i;
+      document.getElementById("ideaText").textContent = ideas[i];
+    });
+
+    const canvas = document.getElementById("drawCanvas");
+    const ctx = canvas.getContext("2d");
+    let drawing = false, tool = "brush", color = "#302e3d";
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (!rect.width) return;
+      const data = canvas.width ? canvas.toDataURL() : null;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      if (data) { const img = new Image(); img.onload = () => ctx.drawImage(img,0,0,canvas.width,canvas.height); img.src=data; }
+    }
+    function point(e) {
+      const r = canvas.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return {x:t.clientX-r.left,y:t.clientY-r.top};
+    }
+    function start(e) { e.preventDefault(); drawing=true; ctx.beginPath(); ctx.lineWidth=7; ctx.lineCap="round"; ctx.lineJoin="round"; const p=point(e); ctx.moveTo(p.x,p.y); ctx.strokeStyle=tool==="eraser"?"#fff":color; }
+    function move(e) { if(!drawing)return; e.preventEvent?.(); const p=point(e); ctx.lineTo(p.x,p.y); ctx.stroke(); }
+    function stop() { drawing=false; }
+    canvas.addEventListener("mousedown",start); canvas.addEventListener("mousemove",move); window.addEventListener("mouseup",stop);
+    canvas.addEventListener("touchstart",start,{passive:false}); canvas.addEventListener("touchmove",move,{passive:false}); canvas.addEventListener("touchend",stop);
+    document.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => {
+      tool=b.dataset.tool;
+      document.querySelectorAll("[data-tool]").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active");
+    }));
+    document.querySelectorAll("[data-color]").forEach(b => b.addEventListener("click", () => { color=b.dataset.color; tool="brush"; document.querySelectorAll("[data-tool]").forEach(x=>x.classList.toggle("active",x.dataset.tool==="brush")); }));
+    document.getElementById("clearDraw").addEventListener("click", () => { ctx.fillStyle="#fff"; ctx.fillRect(0,0,canvas.width,canvas.height); });
+    window.addEventListener("load",resizeCanvas); window.addEventListener("resize",()=>document.getElementById("draw").classList.contains("active")&&resizeCanvas());
+
+    const popGrid=document.getElementById("popGrid");
+    function buildPop() {
+      popGrid.innerHTML="";
+      for(let i=0;i<30;i++) {
+        const b=document.createElement("button"); b.className="bubble";
+        b.addEventListener("click",()=>b.classList.toggle("popped"));
+        popGrid.appendChild(b);
+      }
+    }
+    buildPop(); document.getElementById("resetPop").addEventListener("click",buildPop);
+
+    let notes=JSON.parse(localStorage.getItem("cozy_notes")||"[]");
+    function renderNotes() {
+      const list=document.getElementById("notesList"); list.innerHTML="";
+      notes.forEach((n,i)=>{
+        const li=document.createElement("li"); li.className="note"+(n.done?" done":"");
+        li.innerHTML=`<input type="checkbox" ${n.done?"checked":""}><span>${n.text.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}</span><button aria-label="Удалить"><i data-lucide="x" width="16"></i></button>`;
+        li.querySelector("input").addEventListener("change",e=>{n.done=e.target.checked;saveNotes();renderNotes();});
+        li.querySelector("button").addEventListener("click",()=>{notes.splice(i,1);saveNotes();renderNotes();});
+        list.appendChild(li);
+      });
+      lucide.createIcons();
+    }
+    function saveNotes(){localStorage.setItem("cozy_notes",JSON.stringify(notes));}
+    document.getElementById("noteForm").addEventListener("submit",e=>{
+      e.preventDefault(); const input=document.getElementById("noteInput"); const text=input.value.trim();
+      if(!text)return; notes.unshift({text,done:false}); input.value=""; saveNotes(); renderNotes();
+    });
+    renderNotes();
+
+    const wheelCanvas=document.getElementById("wheelCanvas"), wheelDisc=document.getElementById("wheelDisc");
+    const options=["Посмотреть фильм","Заварить чай","Порисовать","Послушать музыку","Прогулка","Навести порядок"];
+    function drawWheel(){
+      const r=wheelCanvas.parentElement.getBoundingClientRect(), size=Math.round(r.width)||300;
+      wheelCanvas.width=size; wheelCanvas.height=size; const c=size/2, arc=2*Math.PI/options.length;
+      const ctx=wheelCanvas.getContext("2d"), colors=["#ddd6f3","#cfece2","#e9dec9","#d4e4f7","#eadad0","#dceee8"];
+      options.forEach((label,i)=>{
+        const start=i*arc-Math.PI/2;
+        ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,c,start,start+arc);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle="#fff";ctx.stroke();
+        ctx.save();ctx.translate(c,c);ctx.rotate(start+arc/2);ctx.textAlign="right";ctx.fillStyle="#302e3d";ctx.font="700 12px Manrope";ctx.fillText(label.length>16?label.slice(0,15)+"…":label,c-12,4);ctx.restore();
+      });
+    }
+    let rotation=0, spinning=false;
+    document.getElementById("spinWheel").addEventListener("click",()=>{
+      if(spinning)return; spinning=true; const i=Math.floor(Math.random()*options.length), slice=360/options.length;
+      rotation+=360*(5+Math.floor(Math.random()*2))+360-(i*slice+slice/2)-(rotation%360);
+      wheelDisc.style.transform=`rotate(${rotation}deg)`; document.getElementById("wheelResult").textContent="Крутится...";
+      setTimeout(()=>{document.getElementById("wheelResult").textContent=options[i];spinning=false;},3850);
+    });
+    window.addEventListener("load",drawWheel);
+
+    const modal=document.getElementById("adminModal");
+    document.getElementById("adminOpen").addEventListener("click",()=>modal.classList.remove("hidden"));
+    document.getElementById("adminClose").addEventListener("click",()=>modal.classList.add("hidden"));
+    document.getElementById("adminSave").addEventListener("click",()=>{
+      const name=document.getElementById("siteName").value.trim(); if(name)document.title=name;
+      const title=document.getElementById("heroTitle").value.trim(); if(title)document.querySelector(".hero h1").textContent=title;
+      const sub=document.getElementById("heroSub").value.trim(); if(sub)document.querySelector(".hero p").textContent=sub;
+      modal.classList.add("hidden");
+    });
+  </script>
+</body>
+</html>
